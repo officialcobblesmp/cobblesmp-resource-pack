@@ -1,0 +1,1 @@
+# cobblesmp-resource-pack
