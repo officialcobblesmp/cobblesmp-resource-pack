@@ -5,7 +5,7 @@ Direct download (use this in `server.properties`):
 
 ```
 resource-pack=https://raw.githubusercontent.com/officialcobblesmp/cobblesmp-resource-pack/main/CobbleSMP-ResourcePack.zip
-resource-pack-sha1=c7c36c384f4295e96716a40e3c8cb1e6c81f9ef0
+resource-pack-sha1=709f58ba41bf31bebd2c79e34ec0bbd0ea5aea69
 ```
 
 The link never changes. When the pack is updated, only `resource-pack-sha1` changes: wait ~5 minutes after the upload (GitHub caches files), then update the SHA-1 and restart the server.
