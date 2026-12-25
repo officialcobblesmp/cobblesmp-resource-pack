@@ -15,7 +15,7 @@ https://raw.githubusercontent.com/officialcobblesmp/cobblesmp-resource-pack/main
 If you ever want it as a server resource pack again, put that link in `resource-pack=` and this in `resource-pack-sha1=` (it changes with every upload):
 
 ```
-76d9128be89879a896420a55ab607793ba20548c
+31803809eeb3d83aa918a0d504aa60514e5faf98
 ```
 
 ## What is in the zip
