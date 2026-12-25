@@ -36,7 +36,7 @@ h2{margin:0;font-size:clamp(36px,8vw,68px);line-height:1;font-weight:900;font-st
 <div class="panel" id="menu">
   <h1>Pot Dash</h1>
   <p>Help Empty avoid 50 HA Pots for a surprise!</p>
-  <div class="row"><button class="btn go" id="play">Play</button><button class="btn" id="prac">Practice</button><button class="btn" id="mute">Sound: on</button></div>
+  <div class="row"><button class="btn go" id="play">Play</button><button class="btn" id="mute">Sound: on</button></div>
   <small id="best">Tap, click or press Space. Hold to fly.</small>
 </div>
 <div class="panel" id="paused" hidden>
@@ -86,8 +86,7 @@ const L=(()=>{
   P(84);P(86,2);P(87);P(89);P(91,3);
   pots.sort((a,b)=>a.x-b.x);blocks.sort((a,b)=>a.x-b.x);
   return{pots,blocks,pads,orbs,portals,jumps,gates,end:470,
-    ceil:x=>x>=220&&x<345?8:x>=352&&x<415?6:99,
-    checks:[60,102,148,186,217,257,302,346,406,428]};
+    ceil:x=>x>=220&&x<345?8:x>=352&&x<415?6:99};
 })();
 const fresh=()=>({x:0,y:0,vy:0,s:1,ship:false,on:true,buf:false,pad:-1,orb:-1,por:-1,dead:false,ev:''});
 function step(p,hold){
@@ -128,8 +127,8 @@ function bot(p,shift){
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store={get(k,d){try{return localStorage.getItem('potdash.'+k)??d}catch{return d}},set(k,v){try{localStorage.setItem('potdash.'+k,v)}catch{}}};
-let W,H,U,dpr,state='menu',p=fresh(),hold=false,demo=true,practice=false,attempt=1,tries=0,save=null,startX=0,
-    t=0,acc=0,last=0,rot=0,camY=0,deadT=0,shake=0,flash=0,parts=[],rings=[],trail=[],best=+store.get('best',0),muted=store.get('mute','0')=='1',ck=0,winT=0;
+let W,H,U,dpr,state='menu',p=fresh(),hold=false,demo=true,attempt=1,
+    t=0,acc=0,last=0,rot=0,camY=0,deadT=0,shake=0,flash=0,parts=[],rings=[],trail=[],best=+store.get('best',0),muted=store.get('mute','0')=='1',winT=0;
 
 // ---- Music: original, made live from oscillators and timed to the level
 let ac,bus,nextN=0,tm0=0;const spb=60/BPM;
@@ -220,8 +219,7 @@ function draw(dt){
   for(const o of[...L.portals,{x:L.end,t:'end'}])if(o.x>c0-2&&o.x<c1+2){const x=X(o.x),h=L.ceil(o.x+1)<99&&o.t!='norm'?L.ceil(o.x+1):o.t=='norm'?6:o.t=='cube'?8:7,y=Y(h/2),col={ship:'#50e8e8',cube:'#8bff7a',flip:'#ffb040',norm:'#7ab4ff',end:'#fff3c9'}[o.t];
     g.save();g.translate(x,y);const ry=h/2*U*.9;const q=g.createRadialGradient(0,0,U*.1,0,0,ry);q.addColorStop(0,col+'cc');q.addColorStop(1,col+'00');g.save();g.scale(.42,1);g.fillStyle=q;g.beginPath();g.arc(0,0,ry,0,7);g.fill();g.restore();
     g.strokeStyle=col;g.lineWidth=U*.16;g.beginPath();g.ellipse(0,0,U*.62,ry*.86,0,0,7);g.stroke();g.strokeStyle='#fff';g.lineWidth=U*.05;g.stroke();g.restore()}
-  if(practice&&save&&save.x>0){const x=X(save.x+.5),y=Y(save.y+.5);g.fillStyle='#8bff7a';g.save();g.translate(x,y);g.rotate(Math.PI/4);g.fillRect(-U*.16,-U*.16,U*.32,U*.32);g.restore()}
-  if(!demo&&startX==0&&p.x<16){g.fillStyle='#fff';g.font=`italic 900 ${U*.8}px "Trebuchet MS",sans-serif`;g.textAlign='center';g.fillText(practice?'Practice':'Attempt '+attempt,X(9),Y(4.2))}
+  if(!demo&&p.x<16){g.fillStyle='#fff';g.font=`italic 900 ${U*.8}px "Trebuchet MS",sans-serif`;g.textAlign='center';g.fillText('Attempt '+attempt,X(9),Y(4.2))}
   // trail, rings, player
   if(p.ship)trail.push([p.x+.1,p.y+.45]);while(trail.length&&trail[0][0]<c0-1)trail.shift();
   if(trail.length>1){g.strokeStyle=rgb(m[2],.7);g.lineWidth=U*.16;g.lineJoin='round';g.beginPath();trail.forEach((q,i)=>g[i&&q[0]-trail[i-1][0]<2?'lineTo':'moveTo'](X(q[0]),Y(q[1])));g.stroke()}
@@ -237,16 +235,16 @@ function draw(dt){
 const puff=(n,o)=>{for(let i=0;i<n;i++)parts.push({x:o.x,y:o.y,vx:(Math.random()-.5)*(o.k||5)+(o.vx||0),vy:Math.random()*(o.k||5)*(o.up||1),g:o.g??20,t:.3+Math.random()*.5,s:.08+Math.random()*.1,c:o.c||'#fff',b:o.b})};
 
 // ---- Running a try
-function begin(from){p=from?{...from,ev:'',dead:false,buf:false}:fresh();startX=p.x;t=p.x/V;acc=0;rot=0;trail=[];hold=false;ck=L.checks.findIndex(x=>x>p.x);if(ck<0)ck=99;state=demo?'menu':'run';music(t)}
-function start(pr){demo=false;practice=pr;attempt=1;save=null;parts=[];audio();show('hud');begin()}
+function begin(){p=fresh();t=0;acc=0;rot=0;trail=[];hold=false;state=demo?'menu':'run';music(0)}
+function start(){demo=false;attempt=1;parts=[];audio();show('hud');begin()}
 function show(id){for(const i of['hud','menu','paused','win'])$(i).hidden=i!=id&&!(i=='hud'&&id=='paused')}
-function menu(){demo=true;practice=false;stopMusic();show('menu');$('best').textContent=best?`Best: ${best}%`:'Tap, click or press Space. Hold to fly.';begin()}
+function menu(){demo=true;stopMusic();show('menu');$('best').textContent=best?`Best: ${best}%`:'Tap, click or press Space. Hold to fly.';begin()}
 function die(){deadT=.75;shake=.35;stopMusic();sfx('dead');FACE.forEach((c,i)=>{if(i%2)return;parts.push({x:p.x+(i%8)/8,y:p.y+1-(i>>3)/8,vx:(Math.random()-.4)*13,vy:Math.random()*13,g:34,t:.5+Math.random()*.6,s:.17,c:'#'+c,b:1})});rings.push({x:p.x+.5,y:p.y+.5,t:0});
-  if(!practice&&!demo){best=Math.max(best,Math.min(99,Math.floor(p.x/L.end*100)));store.set('best',best)}}
-function won(){state='won';stopMusic();flash=1;winT=.9;sfx('win');puff(70,{x:p.x+.5,y:p.y+1,k:16,g:14,c:'#ffd34a',b:1});puff(50,{x:p.x+.5,y:p.y+1,k:16,g:14,c:'#ff7cc4',b:1});if(!practice){best=100;store.set('best',100)}
-  $('wt').textContent=practice?'Practice complete!':'50 out of 50!';$('ws').textContent=practice?'Now do it in one go to win the surprise.':`Empty made it on attempt ${attempt}. You earned this.`;$('gift').hidden=practice;$('again').textContent=practice?'Play for real':'Play again'}
+  if(!demo){best=Math.max(best,Math.min(99,Math.floor(p.x/L.end*100)));store.set('best',best)}}
+function won(){state='won';stopMusic();flash=1;winT=.9;sfx('win');puff(70,{x:p.x+.5,y:p.y+1,k:16,g:14,c:'#ffd34a',b:1});puff(50,{x:p.x+.5,y:p.y+1,k:16,g:14,c:'#ff7cc4',b:1});best=100;store.set('best',100);
+  $('ws').textContent=`Empty made it on attempt ${attempt}. You earned this.`}
 function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
-  if(state=='run'||state=='menu'){if(p.dead){deadT-=dt;if(deadT<=0){attempt++;begin(practice?save:null)}}
+  if(state=='run'||state=='menu'){if(p.dead){deadT-=dt;if(deadT<=0){attempt++;begin()}}
     else{acc+=dt;if(bus&&ac.state=='running'){const e=(ac.currentTime-tm0)-(t+acc);if(Math.abs(e)<.25)acc+=e*.08}
       while(acc>=DT){acc-=DT;t+=DT;if(demo){hold=bot(p);if(hold&&!p.on)p.buf=true;if(!hold)p.buf=false}
         step(p,hold);const e=p.ev;
@@ -254,7 +252,6 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
         if(e=='land')puff(5,{x:p.x+.4,y:p.s>0?p.y+.05:p.y+.95,k:4,up:p.s*.7,c:rgb(mood(p.x)[2])});
         if(p.on){const q=Math.PI/2,to=Math.round(rot/q)*q;rot+=(to-rot)*.09;if(Math.random()<.06)puff(1,{x:p.x,y:p.s>0?p.y+.05:p.y+.95,k:2,vx:-3,up:p.s,c:rgb(mood(p.x)[2])})}else rot+=p.s*DT*7.5;
         if(p.dead){die();break}
-        if(practice&&ck<99&&p.x>=L.checks[ck]&&(p.on||p.ship)){save={...p};ck++;if(ck>=L.checks.length)ck=99}
         if(p.x>=L.end){if(demo)begin();else won();break}}}pump()}
   else if(state=='won'&&winT>0){winT-=dt;if(winT<=0)show('win')}
   if(state!='paused'){shake=Math.max(0,shake-dt);flash=Math.max(0,flash-dt*2.5);draw(dt)}
@@ -266,13 +263,13 @@ function down(){if(state=='run'&&!p.dead){hold=true;p.buf=true}}function up(){ho
 cv.addEventListener('pointerdown',e=>{e.preventDefault();down()});addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('blur',()=>{up();pause()});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{const k=e.code;if(k=='Escape'||k=='KeyP'){state=='paused'?resume():pause();return}if(k=='KeyM')return mute();
-  if(['Space','ArrowUp','KeyW'].includes(k)){if(state=='run'){e.preventDefault();if(!e.repeat)down()}else if(state=='menu'&&document.activeElement.tagName!='BUTTON'){e.preventDefault();start(false)}}});
+  if(['Space','ArrowUp','KeyW'].includes(k)){if(state=='run'){e.preventDefault();if(!e.repeat)down()}else if(state=='menu'&&document.activeElement.tagName!='BUTTON'){e.preventDefault();start()}}});
 addEventListener('keyup',e=>{if(['Space','ArrowUp','KeyW'].includes(e.code))up()});
 document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 function mute(){muted=!muted;store.set('mute',muted?1:0);if(bus)bus.gain.value=muted?0:.42;label()}
 function label(){for(const i of['mute','mute2'])$(i).textContent='Sound: '+(muted?'off':'on')}
 const go=(i,f)=>$(i).addEventListener('click',e=>{e.currentTarget.blur();f()});
-go('play',()=>start(false));go('prac',()=>start(true));go('mute',mute);go('mute2',mute);go('pause',pause);go('resume',resume);go('quit',menu);go('again',()=>start(false));
+go('play',start);go('mute',mute);go('mute2',mute);go('pause',pause);go('resume',resume);go('quit',menu);go('again',start);
 addEventListener('resize',size);size();label();menu();requestAnimationFrame(n=>{last=n;frame(n)});
 }
 </script>
